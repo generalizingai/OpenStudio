@@ -38,6 +38,8 @@ export const CASCADE_CSS = `
 .cs-root .astep.active .dot{border-color:var(--acid);box-shadow:0 0 8px rgba(217,255,63,.25)}
 .cs-root .astep.done .dot{border-color:rgba(74,222,128,.4);background:transparent;color:var(--jade);opacity:.85}
 .cs-root .astep.done{color:var(--muted)}
+.cs-root .astep.error{opacity:1;color:var(--rose)}
+.cs-root .astep.error .dot{border-color:var(--rose)}
 
 .cs-root .mthumb{width:42px;height:42px;border-radius:9px;flex:none;background:var(--panel-2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;overflow:hidden}
 .cs-root .mthumb img{width:26px;height:26px;object-fit:contain}

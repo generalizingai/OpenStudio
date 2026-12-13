@@ -14,7 +14,6 @@ export default function StoryboardStudio({ apiKey }) {
   const [style, setStyle] = useState('Cinematic');
   const [count, setCount] = useState(6);
   const [aspect, setAspect] = useState('16:9');
-  const [inspo, setInspo] = useState(false);
   const [frames, setFrames] = useState([]);
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
@@ -26,31 +25,33 @@ export default function StoryboardStudio({ apiKey }) {
   async function runBoard() {
     if (!concept.trim()) { toast('Describe the video concept first.'); return; }
     setBusy(true); setSent(false); setFrames([]);
-    let shots = [];
-    await run([
-      { label: 'Reading your concept', ms: 500 },
-      ...(inspo ? [{ label: 'Extracting palette & mood from inspiration image', ms: 900 }] : []),
-      { label: 'Writing the shot list', work: async () => { await new Promise(r => setTimeout(r, 500)); shots = offlineShots(concept.trim(), count); return 'ok'; }, doneLabel: () => 'Shot list written' },
-      {
-        label: `Rendering ${count} frames on ${m.prov}`, work: async () => {
-          const styleP = STYLE_PROMPT[style] || '';
-          for (let i = 0; i < count; i++) {
-            const sh = shots[i] || { title: 'SHOT ' + (i + 1), desc: concept };
-            setFrames(prev => [...prev, { ...sh, busy: true }]);
-            try {
-              const url = await genImage(apiKey, { muapiId: m.muapi, prompt: `${sh.title}: ${sh.desc}. ${styleP}`, aspect });
-              setFrames(prev => prev.map((f, idx) => idx === i ? { ...f, busy: false, url } : f));
-            } catch (e) {
-              setFrames(prev => prev.map((f, idx) => idx === i ? { ...f, busy: false, error: String(e.message || e) } : f));
+    const shots = offlineShots(concept.trim(), count);
+    let failed = 0;
+    try {
+      await run([
+        {
+          label: `Rendering ${count} frames on ${m.prov}`, work: async () => {
+            const styleP = STYLE_PROMPT[style] || '';
+            for (let i = 0; i < count; i++) {
+              const sh = shots[i] || { title: 'SHOT ' + (i + 1), desc: concept };
+              setFrames(prev => [...prev, { ...sh, busy: true }]);
+              try {
+                const url = await genImage(apiKey, { muapiId: m.muapi, prompt: `${sh.title}: ${sh.desc}. ${styleP}`, aspect });
+                setFrames(prev => prev.map((f, idx) => idx === i ? { ...f, busy: false, url } : f));
+              } catch (e) {
+                failed++;
+                setFrames(prev => prev.map((f, idx) => idx === i ? { ...f, busy: false, error: String(e.message || e) } : f));
+              }
             }
+            if (failed === count) throw new Error(`All ${count} frames failed.`);
           }
-          return 'ok';
-        }
-      },
-      { label: 'Assembling board', ms: 400 },
-    ]);
-    setBusy(false); setSent(true);
-    toast(`Storyboard ready - ${count} frames.`);
+        },
+      ]);
+      setSent(true);
+      toast(failed ? `${failed} of ${count} frames failed.` : `Storyboard ready - ${count} frames.`);
+    } catch (e) {
+      toast(e.message || String(e));
+    } finally { setBusy(false); }
   }
 
   function sendToAgent() {
@@ -65,9 +66,9 @@ export default function StoryboardStudio({ apiKey }) {
       <div className="stage">
         <div className="agent-stage">
           <div className="agent-head">
-            <div className="eyebrow">Storyboard agent</div>
+            <div className="eyebrow">Storyboard</div>
             <h1>One prompt in. <span className="grad">A full storyboard out.</span></h1>
-            <p>Describe the video, optionally note an inspiration image. The agent writes the shot list, then renders every frame - live, on your MuAPI models.</p>
+            <p>Describe the video. A template shot list is built from it, then each frame is generated on your MuAPI models.</p>
           </div>
 
           <div className="hero-box">
@@ -93,11 +94,6 @@ export default function StoryboardStudio({ apiKey }) {
                 <div className="pop-h">Aspect</div>
                 <div className="pop-grid">{['16:9', '9:16', '1:1'].map(a => <button key={a} className={`pop-chip ${a === aspect ? 'sel' : ''}`} onClick={() => { setAspect(a); menu.setOpenId(null); }}>{a}</button>)}</div>
               </Ctrl>
-              <label className="ctrl-btn" style={{ cursor: 'pointer', position: 'relative' }}>
-                <Icon d={<><path d="M21 15l-5-5L5 21" /><rect x="3" y="3" width="18" height="18" rx="2" /></>} />
-                <span className="cv">{inspo ? 'Inspo added' : 'Inspiration'}</span>
-                <input type="file" accept="image/*" onChange={e => { if (e.target.files[0]) { setInspo(true); toast('Inspiration noted.'); } }} style={{ position: 'absolute', inset: 0, opacity: 0, cursor: 'pointer' }} />
-              </label>
               <div className="rail-spacer" />
               <span className="cost-line" style={{ marginRight: 6 }}>{count} frames · <b>{costCr} cr</b></span>
               <button className="run-hero" disabled={busy} onClick={runBoard}>

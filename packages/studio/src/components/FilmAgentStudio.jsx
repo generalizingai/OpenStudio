@@ -86,6 +86,7 @@ export default function FilmAgentStudio({ apiKey }) {
     setRunning(true);
     toast('Directing with ' + imgName + ' + ' + vidName);
     const cp = cinePrompt();
+    let failed = 0;
     for (let idx = 0; idx < plan.length; idx++) {
       const scenePrompt = `${plan[idx].text}. ${cp}`;
       const dur = clampDur(sceneDur);
@@ -103,12 +104,13 @@ export default function FilmAgentStudio({ apiKey }) {
           setScenes(prev => prev.map((s, i) => i === idx ? { ...s, videoUrl: r.url || r.outputs?.[0], status: 'done' } : s));
         }
       } catch (e) {
+        failed++;
         setScenes(prev => prev.map((s, i) => i === idx ? { ...s, status: 'error', error: String(e.message || e) } : s));
         toast('Scene ' + (idx + 1) + ' failed: ' + (e.message || e));
       }
     }
     setRunning(false);
-    toast('Film complete.');
+    toast(failed ? `${failed} of ${plan.length} scenes failed.` : `${plan.length} clips ready.`);
   }
 
   const secs = scenes.reduce((a, s) => a + s.dur, 0);
@@ -119,13 +121,13 @@ export default function FilmAgentStudio({ apiKey }) {
       <div className="stage">
         <div className="agent-stage">
           <div className="agent-head">
-            <div className="eyebrow">Script-to-film agent</div>
-            <h1>Describe your film. <span className="grad">The agent directs it.</span></h1>
-            <p>Screenwriter → storyboard → cinematographer → animator, on any of your MuAPI models. Every control below feeds a world-class prompt.</p>
+            <div className="eyebrow">Script to film</div>
+            <h1>Describe your film. <span className="grad">Get a clip per scene.</span></h1>
+            <p>Your script is split into up to 4 scenes and each one is generated on your MuAPI models. Clips are not stitched together.</p>
           </div>
 
           <div className="hero-box">
-            <textarea value={script} onChange={e => setScript(e.target.value)} placeholder="Paste a script, or describe the whole film in a sentence - the agent expands it into scenes, shots, and camera language…" />
+            <textarea value={script} onChange={e => setScript(e.target.value)} placeholder="Paste a script, or describe the whole film in a sentence - separate scenes with a blank line…" />
             <div className="rail">
               <Ctrl id="pipe" menu={menu} set icon={<Icon d={<><rect x="3" y="4" width="18" height="14" rx="2" /><path d="M3 9h18M8 4v5" /></>} />} label={<span className="cv">{pipe === 'sb' ? 'Storyboard → Animate' : 'Direct video'}</span>}>
                 <div className="pop-h">Pipeline</div>
@@ -179,7 +181,7 @@ export default function FilmAgentStudio({ apiKey }) {
               <h2>Production plan</h2>
               <div style={{ maxHeight: '46vh', overflowY: 'auto' }}>
                 {scenes.length === 0 ? (
-                  <p style={{ color: 'var(--dim)', fontSize: 12.5 }}>Write your film above and hit <b style={{ color: 'var(--muted)' }}>Plan &amp; estimate</b> - the agent breaks it into scenes with shot-level camera direction.</p>
+                  <p style={{ color: 'var(--dim)', fontSize: 12.5 }}>Write your film above and hit <b style={{ color: 'var(--muted)' }}>Plan &amp; estimate</b> - it is split into scenes, and your camera settings are added to each prompt.</p>
                 ) : scenes.map(s => {
                   const working = s.status !== 'planned' && s.status !== 'done' && s.status !== 'error' && s.status !== 'queued';
                   return (

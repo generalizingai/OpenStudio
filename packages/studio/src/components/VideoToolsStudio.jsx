@@ -54,15 +54,13 @@ export default function VideoToolsStudio({ apiKey }) {
     setBusy(true); setResult(null);
     try {
       await run([
-        { label: 'Uploading & queuing on ' + model.name, ms: 500 },
         {
-          label: 'Processing video on MuAPI', work: async () => {
+          label: 'Processing on MuAPI with ' + model.name, work: async () => {
             const r = await processV2V(apiKey, { model: modelId, video_url: videoUrl, image_url: imageUrl || undefined, prompt: model.hasPrompt ? prompt : undefined, aspect_ratio: aspect });
             setResult(r.url || r.outputs?.[0]);
             return 'ok';
           },
         },
-        { label: 'Finalizing', ms: 400 },
       ]);
       toast('Done.');
     } catch (e) { toast('Failed: ' + (e.message || e)); }
