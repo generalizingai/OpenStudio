@@ -5,7 +5,11 @@
   </picture>
 </p>
 
-<p align="center"><b>An open-source AI creative studio - image, video, cinema, faceless reels, a script-to-film agent and more, all powered by your own MuAPI key.</b></p>
+<p align="center"><b>An open-source AI creative studio - image, video, cinema, faceless reels, script-to-film and more, all powered by your own MuAPI key.</b></p>
+
+> **Built on [Open Generative AI](https://github.com/Anil-matcha/Open-Generative-AI)** (MIT).
+> The image, video, lip sync, cinema, clipping, marketing, workflow and agent studios, the MuAPI client and the desktop app come from that project and its contributors.
+> OpenStudio adds its own branding and interface changes, a one-command installer, and the Script-to-film, Storyboard, Scripts, Reels and Video Tools screens.
 
 OpenStudio bundles a full suite of generative-media tools behind one clean interface. Bring your [MuAPI](https://muapi.ai) access key and generate across 200+ image and video models - Nano Banana, GPT Image, Seedream, Imagen, Seedance, Kling, Veo, Sora, Hailuo and many more.
 
@@ -18,10 +22,10 @@ OpenStudio bundles a full suite of generative-media tools behind one clean inter
 | **Image Studio** | Generate & edit images across 50+ models. |
 | **Video Studio** | Text-to-video and image-to-video (Seedance, Kling, Veo, Sora, Hailuo). |
 | **Video Tools** | Video-to-video utilities - watermark removal and Kling motion control. |
-| **Agent** | Script-to-film agent: writes a shot list, storyboards keyframes, then animates each scene. |
-| **Storyboard** | One prompt in, a fully shot-listed board out, rendered live. |
-| **Scripts** | Viral, platform-tuned scripts with engineered hooks, beats and CTAs. |
-| **Reels** | 12 faceless reel styles - script, visuals and voiceover in one click. |
+| **Agent** | Script-to-film: splits your script into up to 4 scenes and generates a clip for each. Clips are not stitched together. |
+| **Storyboard** | Builds a shot list from a template, then generates a frame for each shot. |
+| **Scripts** | Template script outlines with a hook, beats and a CTA. Does not use an AI model. |
+| **Reels** | 12 styles of vertical images or one short clip. Voiceover, captions and music are not built yet. |
 | **Cinema Studio** | Compile real camera language (body, lens, aperture, move, lighting, grade) into every prompt. |
 | **Marketing Studio** | Product-referenced ad videos from your assets. |
 | **Lip Sync / Audio / AI Clipping / Vibe Motion** | Talking portraits, audio generation, auto-highlight clipping and kinetic motion graphics. |

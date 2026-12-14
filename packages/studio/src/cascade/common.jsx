@@ -3,6 +3,7 @@ import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { CASCADE_CSS } from './theme.js';
 import { BRAND } from './catalog.js';
 import { generateImage, generateVideo, generateI2V, uploadFile } from '../muapi.js';
+import { runSteps } from './runSteps.mjs';
 
 // Wrapper that scopes the Cascade design system and keeps its <style> current.
 export function CascadeShell({ children, className = '' }) {
@@ -88,24 +89,13 @@ export function Ctrl({ id, menu, children, label, icon, set, right, wide, style 
 // Claude-style shimmering step runner.
 export function useSteps() {
   const [steps, setSteps] = useState([]);
-  const run = useCallback(async (list) => {
-    const base = list.map(s => ({ label: s.label, status: 'idle' }));
-    setSteps(base);
-    for (let i = 0; i < list.length; i++) {
-      setSteps(prev => prev.map((s, idx) => idx === i ? { ...s, status: 'active' } : s));
-      let out;
-      if (list[i].work) { try { out = await list[i].work(); } catch (e) { out = 'err'; } }
-      else await new Promise(r => setTimeout(r, list[i].ms || 800));
-      const doneLabel = list[i].doneLabel ? list[i].doneLabel(out) : null;
-      setSteps(prev => prev.map((s, idx) => idx === i ? { ...s, status: 'done', label: doneLabel || s.label } : s));
-    }
-  }, []);
+  const run = useCallback((list) => runSteps(list, setSteps), []);
   const clear = useCallback(() => setSteps([]), []);
   const StepsView = () => (
     steps.length ? (
       <div>
         {steps.map((s, i) => (
-          <div key={i} className={`astep ${s.status === 'active' ? 'active' : ''} ${s.status === 'done' ? 'done' : ''}`}>
+          <div key={i} className={`astep ${s.status === 'idle' ? '' : s.status}`}>
             <div className="dot">
               {s.status === 'done' && (
                 <svg viewBox="0 0 24 24" width="9" height="9" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
